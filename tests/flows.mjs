@@ -55,20 +55,20 @@ const FLOWS = {
   },
   async meta({ page }) {
     await page.goto(`${BASE}/boosters`, { waitUntil: 'networkidle' }); await page.waitForTimeout(900)
-    const prof0 = await page.evaluate(() => JSON.parse(localStorage.getItem('genesis-profile-v2')))
-    const total0 = Object.values(prof0.collection).reduce((a, b) => a + b, 0)
     await page.getByRole('button', { name: /ouvrir le booster/i }).click(); await page.waitForTimeout(2600)
     const reveal = page.getByRole('button', { name: /tout révéler/i }); if (await reveal.count()) await reveal.click()
     await page.waitForTimeout(1500)
     await page.screenshot({ path: `${out}/flow-meta-booster.png` })
     const prof1 = await page.evaluate(() => JSON.parse(localStorage.getItem('genesis-profile-v2')))
+    expect(prof1, 'profil non enregistré après le premier booster')
     const total1 = Object.values(prof1.collection).reduce((a, b) => a + b, 0)
-    expect(total1 === total0 + 5, `+5 cartes attendues (${total0} → ${total1})`)
     // deuxième booster : payant (100 Ambre)
-    await page.getByRole('button', { name: /booster suivant/i }).click(); await page.waitForTimeout(800)
-    await page.getByRole('button', { name: /ouvrir le booster/i }).click(); await page.waitForTimeout(2600)
+    // « Booster suivant » ouvre directement le paquet payant
+    await page.getByRole('button', { name: /booster suivant/i }).click(); await page.waitForTimeout(2600)
     const prof2 = await page.evaluate(() => JSON.parse(localStorage.getItem('genesis-profile-v2')))
     expect(prof2.amber === prof1.amber - 100, `100 Ambre attendus (${prof1.amber} → ${prof2.amber})`)
+    const total2 = Object.values(prof2.collection).reduce((a, b) => a + b, 0)
+    expect(total2 === total1 + 5, `+5 cartes attendues (${total1} → ${total2})`)
     // decks : dupliquer la meute originelle et l'enregistrer
     await page.goto(`${BASE}/decks`, { waitUntil: 'networkidle' }); await page.waitForTimeout(800)
     const decks0 = prof2.decks.length
@@ -79,7 +79,7 @@ const FLOWS = {
     await page.goto(`${BASE}/missions`, { waitUntil: 'networkidle' }); await page.waitForTimeout(600)
     const missions = await page.locator('.m').count()
     expect(missions === 3, `3 missions attendues (${missions})`)
-    return `booster gratuit +5 cartes, booster payant −100 Ambre, deck dupliqué et enregistré, ${missions} missions`
+    return `booster gratuit puis booster payant : +5 cartes, −100 Ambre, deck dupliqué et enregistré, ${missions} missions`
   },
   async wiki({ page }) {
     await page.goto(`${BASE}/wiki`, { waitUntil: 'networkidle' }); await page.waitForTimeout(800)
