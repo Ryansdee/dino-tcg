@@ -9,8 +9,8 @@ dans le navigateur (capture + console sans erreur + comportement attendu observ�
 
 | # | Système | Code principal | Scène dev | Status | Test notes |
 |---|---------|----------------|-----------|--------|------------|
-| 1 | Données des cartes (PNG, raretés, espèces) | `game/data/species.ts`, `rarities.ts` | `/collection`, tests unitaires | pending | |
-| 2 | Plateau et caméra | `game/board/generator.ts`, `components/board/GameBoard.vue` | `board` | pending | |
+| 1 | Données des cartes (PNG, raretés, espèces) | `game/data/species.ts`, `rarities.ts` | `/collection`, tests unitaires | done | 2026-12-14 : 38 tests Vitest OK (15 PNG présents, raretés 2→6, probabilités) ; /collection affiche 15 cartes, console propre. PASS |
+| 2 | Plateau et caméra | `game/board/generator.ts`, `components/board/GameBoard.vue` | `board` | done | 2026-12-14 : 61 cases, symétrie centrale vérifiée, 2 clics « Zoom avant » changent l'écran, graine AUTRE1 ≠ DEV001. PASS |
 | 3 | Main et déploiement | `engine.ts#deploy`, `HudHand.vue` | `deploy` | pending | |
 | 4 | Déplacement et chemins | `core/hex.ts` (A*), `engine.ts#move` | `movement` | pending | |
 | 5 | Combat | `rules/combat.ts` | `combat` | pending | |

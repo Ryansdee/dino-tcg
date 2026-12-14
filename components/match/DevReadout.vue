@@ -60,7 +60,7 @@ function reload() { if (match.devScene) router.push({ path: '/dev', query: { sce
 </template>
 
 <style scoped>
-.dev { position: fixed; left: 50%; top: 84px; translate: -50% 0; z-index: 60; width: min(460px, 94vw); max-height: 46vh; overflow-y: auto; background: #050807ee; border: 1px dashed #38B982; color: #cfe9da; font: 11.5px/1.45 ui-monospace, Consolas, monospace; padding: 8px 10px }
+.dev { position: fixed; left: 10px; top: 80px; z-index: 60; width: min(380px, 94vw); max-height: calc(100vh - 260px); overflow-y: auto; background: #050807ee; border: 1px dashed #38B982; color: #cfe9da; font: 11.5px/1.45 ui-monospace, Consolas, monospace; padding: 8px 10px }
 .dev.closed { max-height: none }
 header { display: flex; gap: 6px; align-items: center }
 header b { flex: 1; color: #38B982; letter-spacing: .06em }
