@@ -22,10 +22,11 @@ import type { RarityId } from './rarities'
 import { RARITIES, RARITY } from './rarities'
 
 export type Diet = 'herbivore' | 'carnivore'
-export type AbilityId = 'tail-strike' | 'ambush'
+export type AbilityId = 'tail-strike' | 'ambush' | 'pounce'
 export type PerkId =
   | 'natural-armor' | 'thick-hide' | 'shell-guard' | 'stunning-tail' | 'living-fortress'
   | 'forest-predator' | 'tracker' | 'bleeding-ambush' | 'instinct' | 'climber' | 'apex'
+  | 'pack-hunter' | 'agile-predator' | 'deep-wounds' | 'blood-scent' | 'alpha-predator'
 
 export interface PrintedStats {
   attack: number
@@ -66,7 +67,7 @@ export interface SpeciesDef {
   role: string
   flavor: string
   /** clé de silhouette SVG pour les jetons */
-  silhouette: 'ankylosaurus' | 'herrerasaurus' | 'generic'
+  silhouette: 'ankylosaurus' | 'herrerasaurus' | 'omniraptor' | 'generic'
   active: { id: AbilityId; name: string; cooldown: number; description: string }
   passive: { id: PerkId; name: string; description: string }
   tiers: Record<RarityId, TierStats>
@@ -84,6 +85,11 @@ export const PERKS: Record<PerkId, { name: string; description: string }> = {
   'instinct': { name: 'Instinct', description: 'Peut attaquer et utiliser sa capacité dès le tour de son déploiement.' },
   'climber': { name: 'Grimpeur', description: 'Les montagnes ne coûtent qu\'1 mouvement et le camouflent aussi.' },
   'apex': { name: 'Apex de la jungle', description: 'Si l\'embuscade élimine sa cible : recharge réinitialisée et +1 point d\'action.' },
+  'pack-hunter': { name: 'Instinct de meute', description: 'Augmente les dégâts de 10 % par Omniraptor allié situé dans un rayon de 2 cases, jusqu’à 30 %.' },
+  'agile-predator': { name: 'Prédateur agile', description: 'Bénéficie d’un déplacement accru.' },
+  'deep-wounds': { name: 'Blessures profondes', description: 'Le bond prédateur inflige un saignement.' },
+  'blood-scent': { name: 'Odeur du sang', description: 'Repère les ennemis affectés par un saignement.' },
+  'alpha-predator': { name: 'Prédateur alpha', description: 'Renforce l’instinct de meute.' },
 }
 
 export const SPECIES: readonly SpeciesDef[] = [
@@ -107,6 +113,158 @@ export const SPECIES: readonly SpeciesDef[] = [
       legendary: { printed: { attack: 9, health: 16, armor: 85, tail: 100, mutation: 50 }, atk: 9, hp: 16, armor: 0.36, speed: 2, vision: 2, stamina: 100, mutationRate: 50, abilityPower: 2, abilityRange: 1, perks: ['natural-armor', 'thick-hide', 'shell-guard', 'stunning-tail', 'living-fortress'] },
     },
   },
+  {
+  id: 'omniraptor',
+  name: 'Omniraptor',
+  imagePrefix: 'omni',
+  diet: 'carnivore',
+  role: 'Chasseur / Prédateur de meute',
+  flavor: 'Alone it hunts. Together they dominate.',
+  silhouette: 'omniraptor',
+
+  passive: {
+    id: 'pack-hunter',
+    name: 'Instinct de meute',
+    description: 'Augmente les dégâts de 10 % par Omniraptor allié situé dans un rayon de 2 cases, jusqu’à 30 %.'
+  },
+
+  active: {
+    id: 'pounce',
+    name: 'Bond prédateur',
+    cooldown: 3,
+    description: 'Bondit sur une cible à portée, inflige des dégâts multipliés par la puissance du bond et provoque un saignement pendant 2 tours. Termine son déplacement sur une case libre adjacente à la cible.'
+  },
+
+  // Vitesse imprimée : 40/55/70/85/100 %
+  // Déplacement plateau : 3/3/4/4/5 cases
+  // Bond imprimé : 20/35/50/75/100 %
+  // Multiplicateur : 1,2/1,35/1,5/1,75/2
+  // Mutation : 5/10/20/35/50 %
+  // Saignement : 1 dégât supplémentaire par tour pendant 2 tours
+  // Les saignements identiques renouvellent la durée sans se cumuler.
+
+  tiers: {
+    common: {
+      printed: {
+        attack: 3,
+        health: 5,
+        speed: 40,
+        pounce: 20,
+        mutation: 5
+      },
+      atk: 3,
+      hp: 5,
+      armor: 0.02,
+      speed: 3,
+      vision: 3,
+      stamina: 100,
+      mutationRate: 5,
+      abilityPower: 1.2,
+      abilityRange: 2,
+      perks: [
+        'pack-hunter'
+      ]
+    },
+
+    uncommon: {
+      printed: {
+        attack: 4,
+        health: 7,
+        speed: 55,
+        pounce: 35,
+        mutation: 10
+      },
+      atk: 4,
+      hp: 7,
+      armor: 0.03,
+      speed: 3,
+      vision: 3,
+      stamina: 100,
+      mutationRate: 10,
+      abilityPower: 1.35,
+      abilityRange: 2,
+      perks: [
+        'pack-hunter',
+        'agile-predator'
+      ]
+    },
+
+    rare: {
+      printed: {
+        attack: 6,
+        health: 9,
+        speed: 70,
+        pounce: 50,
+        mutation: 20
+      },
+      atk: 6,
+      hp: 9,
+      armor: 0.05,
+      speed: 4,
+      vision: 4,
+      stamina: 100,
+      mutationRate: 20,
+      abilityPower: 1.5,
+      abilityRange: 2,
+      perks: [
+        'pack-hunter',
+        'agile-predator',
+        'deep-wounds'
+      ]
+    },
+
+    epic: {
+      printed: {
+        attack: 8,
+        health: 11,
+        speed: 85,
+        pounce: 75,
+        mutation: 35
+      },
+      atk: 8,
+      hp: 11,
+      armor: 0.07,
+      speed: 4,
+      vision: 4,
+      stamina: 100,
+      mutationRate: 35,
+      abilityPower: 1.75,
+      abilityRange: 3,
+      perks: [
+        'pack-hunter',
+        'agile-predator',
+        'deep-wounds',
+        'blood-scent'
+      ]
+    },
+
+    legendary: {
+      printed: {
+        attack: 10,
+        health: 13,
+        speed: 100,
+        pounce: 100,
+        mutation: 50
+      },
+      atk: 10,
+      hp: 13,
+      armor: 0.10,
+      speed: 5,
+      vision: 5,
+      stamina: 100,
+      mutationRate: 50,
+      abilityPower: 2,
+      abilityRange: 3,
+      perks: [
+        'pack-hunter',
+        'agile-predator',
+        'deep-wounds',
+        'blood-scent',
+        'alpha-predator'
+      ]
+    }
+  },
+},
   {
     id: 'herrerasaurus',
     name: 'Herrerasaurus',

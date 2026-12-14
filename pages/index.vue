@@ -2,7 +2,7 @@
 import { useProfile } from '~/stores/profile'
 import { useMatch } from '~/stores/match'
 import { audio } from '~/services/audio'
-import { cardId } from '~/game/data/species'
+import { CARDS, cardId } from '~/game/data/species'
 
 const profile = useProfile()
 const match = useMatch()
@@ -15,7 +15,7 @@ const items = computed(() => [
   { to: '/play', label: 'Jouer', sub: 'Choisir un mode', icon: 'play' },
   { to: '/match?mode=ai&difficulty=normal', label: 'Partie rapide', sub: 'IA normale, deck actif', icon: 'swords' },
   { to: '/play?tab=ai', label: 'Affronter une IA', sub: 'Facile · Normal · Difficile', icon: 'claw' },
-  { to: '/collection', label: 'Collection', sub: `${profile.uniqueOwned}/10 cartes`, icon: 'grid' },
+  { to: '/collection', label: 'Collection', sub: `${profile.uniqueOwned}/${CARDS.length} cartes`, icon: 'grid' },
   { to: '/decks', label: 'Création de decks', sub: profile.activeDeck.name, icon: 'deck' },
   { to: '/boosters', label: 'Boosters', sub: profile.freeBoosterAvailable ? 'Booster gratuit disponible' : '100 Ambre', icon: 'pack', badge: profile.freeBoosterAvailable },
   { to: '/missions', label: 'Missions', sub: 'Quotidiennes et succès', icon: 'target', badge: missionsReady.value > 0 },
@@ -69,6 +69,7 @@ function go(to: string) { audio.play('click'); router.push(to) }
       </div>
       <button class="btn big quick" @click="go('/match?mode=ai&difficulty=normal')"><GameIcon name="swords" :size="22" />Partie rapide</button>
       <p class="tag">Deux meutes. Une île. Survivre, dominer, chasser.</p>
+      <NuxtLink to="/wiki" class="rules-link"><GameIcon name="info" :size="15" />Règles du jeu et wiki</NuxtLink>
     </section>
     <footer>Projet de fans non officiel · illustrations des cartes : création originale du propriétaire du projet</footer>
   </div>
@@ -113,4 +114,6 @@ footer { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center
   .hc { width: 120px } .hc:nth-child(2) { width: 140px }
   .logo { margin-bottom: 14px }
 }
+.rules-link { display: inline-flex; gap: 7px; align-items: center; margin-top: 10px; color: var(--gold); font: 700 13px 'Barlow Condensed'; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid #D8A84E55; padding-bottom: 3px }
+.rules-link:hover { color: var(--ivory); border-color: var(--ivory) }
 </style>

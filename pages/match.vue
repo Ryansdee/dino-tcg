@@ -92,6 +92,7 @@ const modeLabel = computed(() => ({ ai: 'Contre l\'IA', local: '1 contre 1 local
           </label>
           <div class="btns">
             <button class="btn" @click="menuOpen = false">Reprendre</button>
+            <NuxtLink to="/wiki" class="btn ghost">Règles du jeu (wiki)</NuxtLink>
             <button class="btn ghost" @click="toMenu">Quitter (partie sauvegardée)</button>
             <button v-if="!confirmQuit" class="btn ghost" :disabled="match.game?.phase !== 'playing'" @click="confirmQuit = true">Abandonner</button>
             <button v-else class="btn danger" @click="surrender">Confirmer l'abandon</button>

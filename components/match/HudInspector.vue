@@ -89,7 +89,7 @@ const perks = computed(() => card.value?.stats.perks.filter(p => p !== card.valu
 
       <div class="abil">
         <div class="ab passive"><GameIcon name="leaf" :size="15" /><div><b>{{ card.species.passive.name }}</b><p>{{ card.species.passive.description }}</p></div></div>
-        <div class="ab active"><GameIcon :name="card.species.active.id === 'ambush' ? 'ambush' : 'tail'" :size="15" /><div><b>{{ card.species.active.name }} <small>· recharge {{ card.species.active.cooldown }} tours{{ unit && unit.cooldown ? ` (encore ${unit.cooldown})` : '' }}</small></b><p>{{ card.species.active.description }}</p></div></div>
+        <div class="ab active"><GameIcon :name="card.species.active.id === 'tail-strike' ? 'tail' : 'ambush'" :size="15" /><div><b>{{ card.species.active.name }} <small>· recharge {{ card.species.active.cooldown }} tours{{ unit && unit.cooldown ? ` (encore ${unit.cooldown})` : '' }}</small></b><p>{{ card.species.active.description }}</p></div></div>
         <div v-for="p in perks" :key="p" class="ab perk"><GameIcon name="sparkle" :size="15" /><div><b>{{ PERKS[p].name }}</b><p>{{ PERKS[p].description }}</p></div></div>
       </div>
 
@@ -98,7 +98,7 @@ const perks = computed(() => card.value?.stats.perks.filter(p => p !== card.valu
         <div class="row hint"><GameIcon name="speed" :size="15" /><span>Déplacer : cliquez une case verte ({{ effectiveSpeed(view!, unit) }} mvt)</span></div>
         <div class="row hint" :class="{ off: attackBlock || !attackTargets }"><GameIcon name="swords" :size="15" /><span>{{ attackBlock ?? (attackTargets ? `Attaquer : ${attackTargets} cible(s) adjacente(s)` : 'Aucune cible adjacente') }}</span></div>
         <button class="act ability" :class="{ on: match.abilityMode }" :disabled="!!abilityBlock || !abilityTargets" @click="match.toggleAbility()">
-          <GameIcon :name="card.species.active.id === 'ambush' ? 'ambush' : 'tail'" :size="17" />
+          <GameIcon :name="card.species.active.id === 'tail-strike' ? 'tail' : 'ambush'" :size="17" />
           <span><b>{{ card.species.active.name }}</b><small>{{ abilityBlock ?? (abilityTargets ? (match.abilityMode ? 'Choisissez une cible dorée' : `${abilityTargets} cible(s)`) : 'Aucune cible à portée') }}</small></span>
         </button>
         <div class="grid">

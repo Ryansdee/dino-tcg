@@ -35,7 +35,7 @@ export function abilityOptions(view: GameState, u: Unit): AbilityOption[] {
   if (canUseAbility(view, u)) return []
   const id = cardOf(u).species.active.id
   return abilityTargets(view, u).flatMap(t => {
-    if (id === 'ambush') {
+    if (id === 'ambush' || id === 'pounce') {
       const best = bestAmbushLanding(view, u, t)
       return best ? [{ target: { kind: 'unit', unitId: t.id } as Target, at: t.pos, landing: best.landing, strike: best.strike }] : []
     }

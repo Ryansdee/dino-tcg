@@ -30,6 +30,7 @@ export function effectiveAtk(s: GameState, u: Unit): number {
 export function effectiveSpeed(s: GameState, u: Unit): number {
   const m = modifiers(s)
   let sp = cardOf(u).stats.speed
+  if (hasPerk(u, 'agile-predator')) sp += 1
   if (u.thirst < RULES.lowThreshold) sp -= 1
   if (u.stamina < RULES.lowThreshold) sp -= 1
   if (m.speedDelta) sp += m.speedDelta

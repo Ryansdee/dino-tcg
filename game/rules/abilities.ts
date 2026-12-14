@@ -42,11 +42,18 @@ export function bestAmbushLanding(s: GameState, u: Unit, target: Unit): { landin
   return best
 }
 
+/** Leaping abilities (ambush, pounce) land next to the target before striking. */
+export const isLeapAbility = (id: string) => id === 'ambush' || id === 'pounce'
+
 export function ambushStrike(s: GameState, u: Unit, target: Unit, landing: Axial): StrikeBreakdown {
-  // simulate the herrerasaurus standing on the landing hex for flank/terrain computation
+  // simulate the attacker standing on the landing hex for flank/terrain/pack computation
   const moved = { ...u, pos: landing }
   const tmp: GameState = { ...s, units: { ...s.units, [u.id]: moved } }
-  return strikeUnit(tmp, moved, target, { from: landing, abilityBonus: cardOf(u).stats.abilityPower, isAbility: true })
+  const card = cardOf(u)
+  // Embuscade : bonus fixe de dégâts. Bond prédateur : multiplicateur.
+  return card.species.active.id === 'pounce'
+    ? strikeUnit(tmp, moved, target, { from: landing, multiplier: card.stats.abilityPower, isAbility: true })
+    : strikeUnit(tmp, moved, target, { from: landing, abilityBonus: card.stats.abilityPower, isAbility: true })
 }
 
 export function tailStrike(s: GameState, u: Unit, target: Unit): StrikeBreakdown {
@@ -68,7 +75,7 @@ export function abilityTargets(s: GameState, u: Unit): Unit[] {
   const cells = visibleCells(s, u.owner)
   const enemies = Object.values(s.units).filter(t => t.owner !== u.owner && canSeeUnit(s, u.owner, t, cells))
   if (ability === 'tail-strike') return enemies.filter(t => hexDistance(t.pos, u.pos) === 1)
-  if (ability === 'ambush') return enemies.filter(t => hexDistance(t.pos, u.pos) <= cardOf(u).stats.abilityRange + 1 && ambushLandings(s, u, t).length > 0)
+  if (isLeapAbility(ability)) return enemies.filter(t => hexDistance(t.pos, u.pos) <= cardOf(u).stats.abilityRange + 1 && ambushLandings(s, u, t).length > 0)
   return []
 }
 

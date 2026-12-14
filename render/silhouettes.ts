@@ -10,6 +10,7 @@ export const SILHOUETTES: Record<string, { body: string; details?: string; eye: 
     details: 'M63 26.5l3.5 4 3.2-1.2M44 22c4-1 8-1.6 11-1',
     eye: [80, 14.2],
   },
+  get omniraptor() { return SILHOUETTES.herrerasaurus! },
   generic: {
     body: 'M6 32c14-2 26-8 40-9 12-1 22 1 30-5 6-4 14-4 17 0 2 3-1 6-5 6-5 1-8 4-10 9l-2 14h-6l-1-11H48l-2 11h-6l-1-12c-10-1-22 0-33-3Z',
     eye: [86, 21],

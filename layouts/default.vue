@@ -11,6 +11,7 @@ const nav = [
   { to: '/missions', label: 'Missions', icon: 'target' },
   { to: '/profile', label: 'Profil', icon: 'user' },
   { to: '/leaderboard', label: 'Classement', icon: 'podium' },
+  { to: '/wiki', label: 'Wiki', icon: 'info' },
   { to: '/settings', label: 'Paramètres', icon: 'gear' },
 ]
 const isHome = computed(() => route.path === '/')

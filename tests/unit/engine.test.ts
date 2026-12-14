@@ -195,6 +195,42 @@ describe('combat', () => {
   })
 })
 
+describe('Omniraptor', () => {
+  const OMNI = (r: 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary' = 'common') => cardId('omniraptor', r)
+  it('bond prédateur : bond, multiplicateur, saignement, pas de riposte', () => {
+    const s = flat(newGame())
+    const o = spawn(s, 0, OMNI('rare'), 0, 0)
+    const t = spawn(s, 1, ANKY('legendary' as never), 0, -3)
+    const r = applyAction(s, 0, { type: 'ability', unitId: o.id, target: { kind: 'unit', unitId: t.id } })
+    expect(r.ok, r.error).toBe(true)
+    expect(hexDistance(o.pos, t.pos)).toBe(1)
+    expect(t.hp).toBe(16 - Math.round(6 * 1.5 * (1 - 0.36)))
+    expect(o.hp).toBe(9)
+    expect(t.statuses.some(x => x.id === 'bleeding')).toBe(true) // Blessures profondes traverse le Cuir épais
+  })
+  it('instinct de meute : +10 % par Omniraptor allié, alpha +15 %', () => {
+    const s = flat(newGame())
+    const a = spawn(s, 0, OMNI('common'), 0, 0)
+    const t = spawn(s, 1, ANKY(), 1, 0)
+    const solo = strikeUnit(s, a, t).multiplier
+    spawn(s, 0, OMNI('common'), -2, 0)
+    spawn(s, 0, OMNI('common'), 0, 2)
+    expect(solo).toBe(1)
+    expect(strikeUnit(s, a, t).multiplier).toBeCloseTo(1.2)
+    const l = spawn(s, 0, OMNI('legendary'), -1, 0)
+    expect(strikeUnit(s, l, t).multiplier).toBeCloseTo(1.3) // 2 alliés à 2 cases × 15 %
+  })
+  it('prédateur agile : +1 mouvement ; odeur du sang : voit les cibles qui saignent', () => {
+    const s = newGame()
+    const o = spawn(s, 0, OMNI('epic'), NESTS[0].q, NESTS[0].r - 1)
+    expect(reachableHexes(s, o).size).toBeGreaterThan(0)
+    const far = spawn(s, 1, HERRA(), NESTS[1].q, NESTS[1].r + 1)
+    expect(redact(s, 0).units[far.id]).toBeUndefined()
+    far.statuses.push({ id: 'bleeding', turns: 2 })
+    expect(redact(s, 0).units[far.id]).toBeDefined()
+  })
+})
+
 describe('survie', () => {
   it('-8 % faim, -10 % hydratation par tour, malus, perte de PV à 0', () => {
     const s = flat(newGame())

@@ -12,7 +12,7 @@ import { getCard } from '../data/species'
 import { RARITY } from '../data/rarities'
 import { RULES } from '../rules/constants'
 import { strikeNest, strikeUnit } from '../rules/combat'
-import { bestAmbushLanding, ambushStrike, ambushLandings, canUseAbility, deployedThisTurn, pushDestination, tailStrike } from '../rules/abilities'
+import { bestAmbushLanding, ambushStrike, ambushLandings, canUseAbility, deployedThisTurn, isLeapAbility, pushDestination, tailStrike } from '../rules/abilities'
 import { canSeeUnit, updateMemory, visibleCells, redact } from '../rules/fog'
 import {
   canDrinkAt, canEatAt, carcassNear, cardOf, cellAt, deployCells, effectiveSpeed, hasPerk, hasStatus,
@@ -441,7 +441,7 @@ function ability(s: GameState, u: Unit, target: Extract<Action, { type: 'ability
       if (dest) { effects.push({ kind: 'push', unitId: t.id, from: { ...t.pos }, to: dest }); t.pos = dest }
     }
     processDeaths(s, effects, u)
-  } else if (abilityId === 'ambush') {
+  } else if (isLeapAbility(abilityId)) {
     if (hexDistance(u.pos, t.pos) > card.stats.abilityRange + 1) return fail('Cible trop éloignée.')
     let land = landing && ambushLandings(s, u, t).some(h => hexEq(h, landing)) ? landing : bestAmbushLanding(s, u, t)?.landing
     if (!land) return fail('Aucune case pour bondir.')
@@ -452,8 +452,10 @@ function ability(s: GameState, u: Unit, target: Extract<Action, { type: 'ability
     effects.push({ kind: 'ability', unitId: u.id, ability: abilityId, at: { ...land }, targetAt: { ...t.pos } })
     damageUnit(s, t, b.damage, 'ability', effects)
     s.players[u.owner].damageDealt += b.damage
-    log(s, u.owner, `${unitName(u)} : Embuscade sur ${unitName(t)}, ${b.damage} dégâts.`, 'combat')
-    if (t.hp > 0 && hasPerk(u, 'bleeding-ambush') && !hasPerk(t, 'thick-hide')) {
+    log(s, u.owner, `${unitName(u)} : ${card.species.active.name} sur ${unitName(t)}, ${b.damage} dégâts.`, 'combat')
+    // Embuscade : saignement avec Griffes lacérantes. Bond prédateur : toujours ; Blessures profondes traverse le Cuir épais.
+    const bleeds = abilityId === 'pounce' ? (!hasPerk(t, 'thick-hide') || hasPerk(u, 'deep-wounds')) : (hasPerk(u, 'bleeding-ambush') && !hasPerk(t, 'thick-hide'))
+    if (t.hp > 0 && bleeds) {
       t.statuses = [...t.statuses.filter(x => x.id !== 'bleeding'), { id: 'bleeding', turns: 2 }]
       effects.push({ kind: 'status', unitId: t.id, status: 'bleeding', at: { ...t.pos } })
     }

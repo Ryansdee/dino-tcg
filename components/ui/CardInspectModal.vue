@@ -8,7 +8,7 @@ const card = computed(() => (props.cardId ? getCard(props.cardId) : null))
 const printed = computed(() => {
   const p = card.value?.stats.printed
   if (!p) return []
-  const names: Record<string, string> = { attack: 'Attaque', health: 'Vie', armor: 'Armure %', tail: 'Queue %', speed: 'Vitesse %', climbing: 'Escalade %', mutation: 'Mutation %' }
+  const names: Record<string, string> = { attack: 'Attaque', health: 'Vie', armor: 'Armure %', tail: 'Queue %', speed: 'Vitesse %', climbing: 'Escalade %', pounce: 'Bond %', mutation: 'Mutation %' }
   return Object.entries(p).map(([k, v]) => ({ k: names[k] ?? k, v }))
 })
 function onKey(e: KeyboardEvent) { if (e.key === 'Escape') emit('close') }

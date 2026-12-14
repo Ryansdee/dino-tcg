@@ -28,6 +28,8 @@ export function concealment(s: GameState, u: Unit): number {
 
 export function canSeeUnit(s: GameState, viewer: PlayerId, u: Unit, cells = visibleCells(s, viewer)): boolean {
   if (u.owner === viewer || !s.config.fog) return true
+  // Odeur du sang : les ennemis qui saignent sont repérés partout, camouflage compris
+  if (hasStatus(u, 'bleeding') && unitsOf(s, viewer).some(v => hasPerk(v, 'blood-scent'))) return true
   if (!cells.has(hexKey(u.pos))) return false
   const conceal = concealment(s, u)
   if (!conceal) return true
