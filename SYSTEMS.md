@@ -19,7 +19,7 @@ dans le navigateur (capture + console sans erreur + comportement attendu observ�
 | 8 | Brouillard et camouflage | `rules/fog.ts` | `fog` | done | 2026-12-14 : 38 cases visibles ; Herrerasaurus en forêt à 2 cases caché, révélé au contact ; Ankylosaurus en plaine visible ; ennemi qui saigne à 3,-3 visible (Odeur du sang). PASS |
 | 9 | Événements | `data/events.ts`, `engine.ts#startRound` | `events` | done | 2026-12-14 : Éruption annoncée m2 ; fin de tour → l'IA joue, bannière, la lave gagne 2 cases, Ankylosaurus sur la lave 8 → 5 ; Sécheresse annoncée pour m6. PASS |
 | 10 | Conditions de victoire | `engine.ts#checkVictory` | `victory-nest`, `victory-domination`, `victory-extinction` | done | 2026-12-14 : attaque du nid à 4 PV → écran « Victoire · Nid détruit » ; capture + fin de tour → domination 21 → victoire ; dernier ennemi éliminé sans cartes → extinction. PASS |
-| 11 | IA | `game/ai/ai.ts` | `ai` | pending | |
+| 11 | IA | `game/ai/ai.ts` | `ai` | done | 2026-12-14 : fin de tour → l'IA difficile joue 6 actions (déploie un Omniraptor peu commun, deux Bonds prédateurs 8 et 5 dégâts) puis rend la main ; console propre. PASS |
 | 12 | Audio | `services/audio.ts` | panneau Audio de `/dev` | pending | |
 | 13 | Contrôles tactiles (mobile) | `pages/match.vue`, `HudHand.vue` | `movement` en 390 × 844, tactile | pending | |
 | 14 | Sauvegarde et reprise | `stores/match.ts#persist/resume` | parcours réel `/match` + rechargement | pending | |
