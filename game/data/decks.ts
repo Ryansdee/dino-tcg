@@ -12,22 +12,36 @@ export const STARTER_DECK: string[] = [
 ]
 
 export const AI_DECKS: Record<'easy' | 'normal' | 'hard', string[]> = {
+  // Facile : uniquement des communes et peu communes.
   easy: [
     ...Array(3).fill(cardId('ankylosaurus', 'common')),
     ...Array(3).fill(cardId('herrerasaurus', 'common')),
-    ...Array(3).fill(cardId('ankylosaurus', 'uncommon')),
-    ...Array(3).fill(cardId('herrerasaurus', 'uncommon')),
+    ...Array(2).fill(cardId('omniraptor', 'common')),
+    ...Array(2).fill(cardId('ankylosaurus', 'uncommon')),
+    ...Array(2).fill(cardId('herrerasaurus', 'uncommon')),
   ],
-  normal: [...STARTER_DECK],
+  // Normal : même niveau de cartes que la Meute originelle du joueur.
+  normal: [
+    ...Array(2).fill(cardId('ankylosaurus', 'common')),
+    ...Array(2).fill(cardId('herrerasaurus', 'common')),
+    ...Array(2).fill(cardId('omniraptor', 'common')),
+    ...Array(2).fill(cardId('ankylosaurus', 'uncommon')),
+    cardId('herrerasaurus', 'uncommon'),
+    cardId('omniraptor', 'uncommon'),
+    cardId('ankylosaurus', 'rare'),
+    cardId('herrerasaurus', 'rare'),
+  ],
+  // Difficile : une meute d'Omniraptors protégée par des Ankylosaurus.
   hard: [
     ...Array(2).fill(cardId('ankylosaurus', 'common')),
-    ...Array(3).fill(cardId('herrerasaurus', 'common')),
-    ...Array(2).fill(cardId('ankylosaurus', 'uncommon')),
-    ...Array(1).fill(cardId('herrerasaurus', 'uncommon')),
+    ...Array(2).fill(cardId('herrerasaurus', 'common')),
+    ...Array(2).fill(cardId('omniraptor', 'common')),
+    cardId('ankylosaurus', 'uncommon'),
+    cardId('omniraptor', 'uncommon'),
     cardId('herrerasaurus', 'rare'),
-    cardId('ankylosaurus', 'rare'),
-    cardId('herrerasaurus', 'epic'),
+    cardId('omniraptor', 'rare'),
     cardId('ankylosaurus', 'epic'),
+    cardId('omniraptor', 'epic'),
   ],
 }
 

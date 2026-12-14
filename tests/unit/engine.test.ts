@@ -220,6 +220,18 @@ describe('Omniraptor', () => {
     const l = spawn(s, 0, OMNI('legendary'), -1, 0)
     expect(strikeUnit(s, l, t).multiplier).toBeCloseTo(1.3) // 2 alliés à 2 cases × 15 %
   })
+  it('les decks de l\'IA contiennent des Omniraptors et l\'IA utilise le Bond prédateur', () => {
+    for (const d of Object.values(AI_DECKS)) expect(d.filter(id => id.startsWith('omniraptor')).length).toBeGreaterThanOrEqual(2)
+    let pounces = 0
+    for (const seed of ['P1', 'P2', 'P3', 'P4']) {
+      const s = createGame({ seed, mode: 'ai', players: [{ name: 'A', controller: 'ai', deck: AI_DECKS.hard }, { name: 'B', controller: 'ai', deck: AI_DECKS.hard }] })
+      let turns = 0
+      while (s.phase === 'playing' && turns++ < 60) playAiTurn(s, s.current, 'hard')
+      pounces += s.log.filter(l => l.text.includes('Bond prédateur')).length
+      expect(s.phase).toBe('ended')
+    }
+    expect(pounces).toBeGreaterThan(0)
+  })
   it('prédateur agile : +1 mouvement ; odeur du sang : voit les cibles qui saignent', () => {
     const s = newGame()
     const o = spawn(s, 0, OMNI('epic'), NESTS[0].q, NESTS[0].r - 1)
@@ -346,8 +358,8 @@ describe('IA', () => {
   })
   it('chaque niveau utilise les mêmes règles (aucune action illégale)', () => {
     for (const diff of ['easy', 'normal', 'hard'] as const) {
-      const s = newGame(`L-${diff}`)
-      for (let t = 0; t < 12 && s.phase === 'playing'; t++) {
+      const s = createGame({ seed: `L-${diff}`, mode: 'ai', players: [{ name: 'A', controller: 'ai', deck: AI_DECKS[diff] }, { name: 'B', controller: 'ai', deck: AI_DECKS.hard }] })
+      for (let t = 0; t < 20 && s.phase === 'playing'; t++) {
         let n = 0
         while (s.current === 1 - (t % 2) || n === 0) {
           const d = decideAction(s, s.current, diff, n)
