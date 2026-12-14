@@ -155,9 +155,9 @@ const TESTS = {
     return `aperçu « ${notes} » ; Ankylosaurus légendaire 16 → ${t.hp}, saignement`
   },
   async survival() {
-    await hex(-1, 2); await button(/Se nourrir/)
-    await hex(1, 2); await button(/Boire/)
-    await hex(-2, 1); await button(/Se nourrir/)
+    await hex(-1, 2); await button(/Se nourrir/); await confirm()
+    await hex(1, 2); await button(/Boire/); await confirm()
+    await hex(-2, 1); await button(/Se nourrir/); await confirm()
     let s = await state()
     expect(unitAt(s, -1, 2).hunger === 65 && unitAt(s, -1, 2).hp === 7, 'herbivore : faim 65, PV 7')
     expect(unitAt(s, 1, 2).thirst === 65, 'boire : 65')
@@ -196,7 +196,7 @@ const TESTS = {
     return 'nid détruit → victoire'
   },
   async 'victory-domination'() {
-    await hex(0, 0); await button(/Capturer/)
+    await hex(0, 0); await button(/Capturer/); await confirm()
     await page.keyboard.press('e'); await wait(1500)
     const s = await state()
     expect(s.phase === 'ended' && s.winner === 0 && s.winReason === 'domination', `victoire domination attendue (${s.winReason}, ${s.players[0].domination})`)
