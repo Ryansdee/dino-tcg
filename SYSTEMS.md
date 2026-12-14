@@ -17,8 +17,8 @@ dans le navigateur (capture + console sans erreur + comportement attendu observ�
 | 6 | Capacités | `rules/abilities.ts`, `engine.ts#ability` | `tail-strike`, `ambush`, `pounce` | done | 2026-12-14 : Coup de queue 5 dégâts + repoussée sur la lave (2,-1), recharge 3 ; Embuscade : bond au contact, 8 → 3 PV + saignement ; Bond prédateur : aperçu « Meute +20 % », 16 → 9, saignement malgré Cuir épais. Aucune riposte. PASS |
 | 7 | Survie | `engine.ts#startTurn/eat/drink/rest` | `survival` | done | 2026-12-14 : fougères 20 → 65 % et +1 PV ; rivière 15 → 65 % ; carcasse 30 → 90 % ; fin de tour → famine −1 PV (4 → 3). Toutes les actions passent par aperçu + confirmation. PASS |
 | 8 | Brouillard et camouflage | `rules/fog.ts` | `fog` | done | 2026-12-14 : 38 cases visibles ; Herrerasaurus en forêt à 2 cases caché, révélé au contact ; Ankylosaurus en plaine visible ; ennemi qui saigne à 3,-3 visible (Odeur du sang). PASS |
-| 9 | Événements | `data/events.ts`, `engine.ts#startRound` | `events` | pending | |
-| 10 | Conditions de victoire | `engine.ts#checkVictory` | `victory-nest`, `victory-domination`, `victory-extinction` | pending | |
+| 9 | Événements | `data/events.ts`, `engine.ts#startRound` | `events` | done | 2026-12-14 : Éruption annoncée m2 ; fin de tour → l'IA joue, bannière, la lave gagne 2 cases, Ankylosaurus sur la lave 8 → 5 ; Sécheresse annoncée pour m6. PASS |
+| 10 | Conditions de victoire | `engine.ts#checkVictory` | `victory-nest`, `victory-domination`, `victory-extinction` | done | 2026-12-14 : attaque du nid à 4 PV → écran « Victoire · Nid détruit » ; capture + fin de tour → domination 21 → victoire ; dernier ennemi éliminé sans cartes → extinction. PASS |
 | 11 | IA | `game/ai/ai.ts` | `ai` | pending | |
 | 12 | Audio | `services/audio.ts` | panneau Audio de `/dev` | pending | |
 | 13 | Contrôles tactiles (mobile) | `pages/match.vue`, `HudHand.vue` | `movement` en 390 × 844, tactile | pending | |
