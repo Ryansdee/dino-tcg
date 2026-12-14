@@ -1,0 +1,61 @@
+/** Global tunables of the ruleset. Changing a number here changes the game everywhere (engine, UI, AI). */
+export const RULES = {
+  boardRadius: 4,            // 61 hexes
+  deckSize: 12,
+  maxCopies: 3,
+  maxLegendaries: 2,
+  startingHand: 4,
+  maxHand: 7,
+  maxUnitsOnBoard: 5,
+  startEnergy: 3,
+  maxEnergy: 10,
+  actionPoints: 2,
+  maxRounds: 25,
+  dominationToWin: 20,
+  nestHp: 30,
+  strategicZones: 3,
+  eventInterval: 4,
+  // survival (percent)
+  hungerLossPerTurn: 8,
+  thirstLossPerTurn: 10,
+  staminaRegenPerTurn: 10,
+  lowThreshold: 25,
+  starvationDamage: 1,
+  eatHerbivore: 45,
+  eatCarnivore: 60,
+  drinkAmount: 50,
+  restStamina: 40,
+  staminaPerMove: 5,
+  staminaPerAttack: 15,
+  staminaPerAbility: 25,
+  // combat
+  counterRatio: 0.5,
+  flankBonusPerAlly: 1,
+  maxFlankBonus: 2,
+  highGroundBonus: 1,
+  forestAttackBonus: 1,
+  guardedNestFactor: 0.5,
+  fortifiedArmor: 0.15,
+  fortressAura: 0.15,
+  maxArmor: 0.7,
+  volcanicDamage: 2,
+  // carcasses
+  carcassLifetime: 3,
+  carcassCharges: 2,
+  initialCarcassCharges: 3,
+  // mutation
+  mutationAtk: 1,
+  mutationHp: 2,
+} as const
+
+export const ACTION_LABELS = {
+  deploy: 'Déployer',
+  move: 'Se déplacer',
+  attack: 'Attaquer',
+  ability: 'Capacité',
+  eat: 'Se nourrir',
+  drink: 'Boire',
+  rest: 'Se reposer',
+  capture: 'Capturer',
+  endTurn: 'Fin du tour',
+} as const
