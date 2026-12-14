@@ -32,7 +32,12 @@ function startFromQuery() {
 onMounted(() => {
   if (!match.game) startFromQuery()
   // test hook (dev builds only): lets Playwright drive the match
-  if (import.meta.dev) (window as unknown as { __match: typeof match }).__match = match
+  if (import.meta.dev) {
+    const w = window as unknown as { __match: typeof match; __ai?: unknown }
+    w.__match = match
+    // playtest automatisé : le « joueur » demande conseil à l'IA puis agit via l'interface
+    void import('~/game/ai/ai').then(m => { w.__ai = { decide: (diff: Difficulty) => m.decideAction(match.game!, match.perspective, diff).action } })
+  }
 })
 onBeforeUnmount(() => { match.paused = false; match.leave() })
 

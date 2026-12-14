@@ -91,7 +91,7 @@ onBeforeUnmount(() => window.removeEventListener('pointermove', onMove))
 
     <div ref="handEl" class="hand" :class="{ inactive: !match.isMyTurn }">
       <TransitionGroup name="deal">
-        <div v-for="(c, i) in hand" :key="c.uid" class="slot" :style="fanStyle(i, hand.length)"
+        <div v-for="(c, i) in hand" :key="c.uid" class="slot" :data-uid="c.uid" :style="fanStyle(i, hand.length)"
              :class="{ sel: match.selectedCardUid === c.uid, poor: !affordable(c.cardId), dragging: drag.active && drag.uid === c.uid }"
              @pointerdown="onDown($event, c.uid, c.cardId)" @contextmenu.prevent="inspect(c.cardId)" @mouseenter="audio.play('hover')">
           <GameCard :card-id="c.cardId" />

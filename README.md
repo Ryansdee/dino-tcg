@@ -388,6 +388,17 @@ Captures Playwright, avec le serveur de dev lancé : `npx playwright install chr
 
 Netlify : `netlify.toml` lance `npm run generate`, publie `.output/public` et redirige vers la SPA.
 
+### Niveau de développement et playtests (skill `game-dev`)
+
+Le projet suit le skill `game-dev` (`.claude/skills/game-dev`) : `GAME_SPEC.md` décrit le jeu, `SYSTEMS.md` liste les 16 systèmes et l'état de leur vérification en navigateur, `PLAYTEST.md` rapporte les parties complètes et les bugs trouvés.
+
+- **`/dev`** (uniquement avec `npm run dev`) : 15 scènes prêtes à l'emploi, une par système (déploiement, déplacement, combat, capacités, survie, brouillard, nuit, victoires, IA…). Un panneau de debug affiche l'état interne et la liste de ce qu'il faut vérifier. Les scènes ne touchent jamais la sauvegarde.
+- `node tests/dev-scenes.mjs <dossier> all` : rejoue les 15 scènes avec assertions (ajouter `390 844 touch` pour le mobile tactile).
+- `node tests/flows.mjs <dossier> all` : audio, sauvegarde et reprise, boosters/decks/missions, wiki.
+- `node tests/playtest.mjs <dossier> normal normal` : une partie complète depuis l'accueil, jouée par l'interface (`easy` / `hard`, et `390 844 touch` pour le mobile).
+
+Les skills `threejs-*` (`.claude/skills`, MIT, cloudai-x/threejs-skills) sont installés pour un éventuel rendu 3D ; le plateau actuel est en SVG.
+
 ### Architecture
 
 | Dossier | Rôle |

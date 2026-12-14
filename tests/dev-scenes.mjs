@@ -216,18 +216,25 @@ const TESTS = {
     await shot('night', 'board')
     const s = await state()
     expect(s.event.active === 'night', `nuit attendue (${s.event.active})`)
-    // luminance moyenne du centre du plateau (l'ancienne nuit tombait sous 10 %)
-    const r = await page.locator('.board-wrap').boundingBox()
-    const buf = await page.screenshot({ clip: { x: r.x + r.width * 0.25, y: r.y + r.height * 0.25, width: r.width * 0.5, height: r.height * 0.5 } })
-    const mean = await page.evaluate(async b64 => {
-      const bmp = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob())
-      const c = new OffscreenCanvas(bmp.width, bmp.height), x = c.getContext('2d'); x.drawImage(bmp, 0, 0)
-      const d = x.getImageData(0, 0, bmp.width, bmp.height).data; let sum = 0
-      for (let i = 0; i < d.length; i += 4) sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]
-      return sum / (d.length / 4) / 255
-    }, buf.toString('base64'))
-    expect(mean > 0.18, `plateau trop sombre la nuit (luminance ${(mean * 100).toFixed(0)} %)`)
-    return `nuit active, luminance du centre du plateau ${(mean * 100).toFixed(0)} %`
+    // luminance du centre du plateau, de nuit puis de jour, même cadrage (l'ancienne nuit rendait l'île presque noire)
+    const lum = async () => {
+      const r = await page.locator('.board-wrap').boundingBox()
+      const buf = await page.screenshot({ clip: { x: r.x + r.width * 0.25, y: r.y + r.height * 0.25, width: r.width * 0.5, height: r.height * 0.5 } })
+      return page.evaluate(async b64 => {
+        const bmp = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob())
+        const c = new OffscreenCanvas(bmp.width, bmp.height), x = c.getContext('2d'); x.drawImage(bmp, 0, 0)
+        const d = x.getImageData(0, 0, bmp.width, bmp.height).data; let sum = 0
+        for (let i = 0; i < d.length; i += 4) sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]
+        return sum / (d.length / 4) / 255
+      }, buf.toString('base64'))
+    }
+    const night = await lum()
+    await page.evaluate(() => { const m = window.__match; const g = JSON.parse(JSON.stringify(m.game)); g.event.active = null; m.loadScenario(g, 'night') })
+    await wait(600)
+    const day = await lum()
+    const ratio = night / day
+    expect(ratio > 0.55, `nuit trop sombre : ${(ratio * 100).toFixed(0)} % de la luminance du jour`)
+    return `nuit à ${(ratio * 100).toFixed(0)} % de la luminance du jour (${(night * 100).toFixed(0)} % / ${(day * 100).toFixed(0)} %)`
   },
   async 'victory-nest'() {
     await hex(2, -3); await hex(2, -4); await confirm(); await wait(800)
