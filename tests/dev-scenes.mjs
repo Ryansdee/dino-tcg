@@ -79,14 +79,21 @@ const TESTS = {
     let s = await state()
     expect(Object.values(s.units).filter(u => u.owner === 0).length === 4, 'le 4e dinosaure doit être déployé')
     expect(s.players[0].energy < before.players[0].energy, 'énergie non débitée')
-    await page.locator('.slot').first().click(); await wait(300)
-    await hex(-1, 3); await confirm()
+    // second déploiement par glisser-déposer
+    const card = await page.locator('.slot').first().boundingBox()
+    const target = await page.locator('[data-hex="-1,3"]').first().boundingBox()
+    await page.mouse.move(card.x + card.width / 2, card.y + card.height / 3)
+    await page.mouse.down()
+    for (let i = 1; i <= 12; i++) await page.mouse.move(card.x + card.width / 2 + (target.x + target.width / 2 - card.x - card.width / 2) * i / 12, card.y + card.height / 3 + (target.y + target.height / 2 - card.y - card.height / 3) * i / 12)
+    await shot('deploy', 'dragging')
+    await page.mouse.up(); await wait(400)
+    await confirm()
     s = await state()
     expect(Object.values(s.units).filter(u => u.owner === 0).length === 5, '5 dinosaures attendus')
     const poor = await page.locator('.slot.poor').count()
     const slots = await page.locator('.slot').count()
     expect(poor === slots, `limite de 5 : toutes les cartes doivent être injouables (${poor}/${slots})`)
-    return `2 déploiements, énergie ${before.players[0].energy} → ${s.players[0].energy}, limite 5 respectée`
+    return `clic + glisser-déposer, énergie ${before.players[0].energy} → ${s.players[0].energy}, limite 5 respectée`
   },
   async movement() {
     await hex(0, 2)
