@@ -28,6 +28,7 @@ function load(id: string) {
 
 onMounted(() => {
   if (!enabled) { router.replace('/'); return }
+  ;(window as unknown as { __audio: typeof audio }).__audio = audio
   if (route.query.scene) load(String(route.query.scene))
 })
 
