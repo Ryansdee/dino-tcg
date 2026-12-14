@@ -1,0 +1,1 @@
+export default defineNuxtConfig({ssr:false,css:['~/assets/css/main.css'],devtools:{enabled:false},app:{head:{htmlAttrs:{lang:'fr'},title:'Genesis — The Isle TCG',meta:[{name:'description',content:'Collection de cartes préhistoriques fan-made inspirée de The Isle.'}]}},nitro:{preset:'static'}})
