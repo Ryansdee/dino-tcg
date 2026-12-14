@@ -4,7 +4,7 @@ import { type Axial, hexKey, hexEq } from '~/game/core/hex'
 import { randomSeed } from '~/game/core/rng'
 import { applyAction, createGame, planPath } from '~/game/engine/engine'
 import { redact, visibleCells } from '~/game/rules/fog'
-import { previewAction, type PreviewLine } from '~/game/engine/legal'
+import { abilityOptions, attackOptions, previewAction, type PreviewLine } from '~/game/engine/legal'
 import { decideAction } from '~/game/ai/ai'
 import { AI_DECKS } from '~/game/data/decks'
 import { getCard } from '~/game/data/species'
@@ -162,16 +162,19 @@ export const useMatch = defineStore('match', {
           const target = unitHere && unitHere.owner !== this.perspective ? unitHere : null
           if (!target) { this.abilityMode = false; this.pending = null; return }
           const def = getCard(sel.cardId).species.active
-          this.pending = this.makePending({ type: 'ability', unitId: sel.id, target: { kind: 'unit', unitId: target.id } }, h, `${def.name} sur ${getCard(target.cardId).species.name}`)
+          const opt = abilityOptions(view, sel).find(o => o.target.kind === 'unit' && o.target.unitId === target.id)
+          this.pending = this.makePending({ type: 'ability', unitId: sel.id, target: { kind: 'unit', unitId: target.id } }, h, `${def.name} sur ${getCard(target.cardId).species.name}`, opt?.strike.notes ?? [])
           return
         }
         if (unitHere && unitHere.owner !== this.perspective) {
-          this.pending = this.makePending({ type: 'attack', unitId: sel.id, target: { kind: 'unit', unitId: unitHere.id } }, h, `Attaquer ${getCard(unitHere.cardId).species.name}`)
+          const opt = attackOptions(view, sel).find(o => o.target.kind === 'unit' && o.target.unitId === unitHere.id)
+          this.pending = this.makePending({ type: 'attack', unitId: sel.id, target: { kind: 'unit', unitId: unitHere.id } }, h, `Attaquer ${getCard(unitHere.cardId).species.name}`, opt?.strike.notes ?? [])
           return
         }
         const foeNest = this.foe!.nest
         if (hexEq(foeNest, h)) {
-          this.pending = this.makePending({ type: 'attack', unitId: sel.id, target: { kind: 'nest', player: opponent(this.perspective) } }, h, 'Attaquer le nid adverse')
+          const opt = attackOptions(view, sel).find(o => o.target.kind === 'nest')
+          this.pending = this.makePending({ type: 'attack', unitId: sel.id, target: { kind: 'nest', player: opponent(this.perspective) } }, h, 'Attaquer le nid adverse', opt?.strike.notes ?? [])
           return
         }
         if (!unitHere && view.cells[k]) {
