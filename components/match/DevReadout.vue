@@ -7,7 +7,7 @@ import { cardOf, effectiveAtk, effectiveSpeed, effectiveArmor } from '~/game/rul
 
 const match = useMatch()
 const router = useRouter()
-const open = ref(true)
+const open = ref(typeof window === "undefined" || window.innerWidth >= 760)
 const scene = computed(() => (match.devScene ? SCENE_BY_ID[match.devScene] : null))
 const g = computed(() => match.game)
 const unit = computed(() => (match.selectedUnitId && g.value ? g.value.units[match.selectedUnitId] ?? null : null))

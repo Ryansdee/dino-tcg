@@ -52,7 +52,7 @@ const modeLabel = computed(() => ({ ai: 'Contre l\'IA', local: '1 contre 1 local
 </script>
 
 <template>
-  <div class="match" :class="{ 'has-sel': hasSelection }">
+  <div class="match" :class="{ 'has-sel': hasSelection, 'has-pending': !!match.pending }">
     <HudTopBar @menu="menuOpen = true" />
 
     <div class="main">
@@ -130,8 +130,9 @@ const modeLabel = computed(() => ({ ai: 'Contre l\'IA', local: '1 contre 1 local
   .col-left { position: absolute; z-index: 25; left: 6px; top: 6px; bottom: 0; width: min(300px, 86vw); transform: translateX(-110%); transition: transform .3s }
   .col-left.open { transform: none }
   .left-toggle { display: grid; position: absolute; left: 10px; top: 10px; z-index: 26 }
-  .col-right { position: absolute; z-index: 24; left: 6px; right: 6px; bottom: 0; max-height: 48%; transform: translateY(110%); transition: transform .3s }
-  .has-sel .col-right { transform: none }
+  .col-right { position: absolute; z-index: 24; left: 6px; right: 6px; bottom: 0; height: 42%; display: flex; flex-direction: column; transform: translateY(110%); transition: transform .3s }
+  .col-right > :deep(.insp) { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain }
+  .has-sel:not(.has-pending) .col-right { transform: none }
   .sheet-close { display: grid; position: absolute; right: 8px; top: 8px; z-index: 2 }
 }
 </style>

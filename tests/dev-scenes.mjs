@@ -29,12 +29,41 @@ const wait = ms => page.waitForTimeout(ms)
 async function tapOrClick(x, y) { if (isTouch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y) }
 async function hex(q, r) {
   const el = page.locator(`[data-hex="${q},${r}"]`).first()
-  const b = await el.boundingBox()
+  // attendre que la caméra (recadrage animé) soit immobile
+  let b = await el.boundingBox(), prev = null
+  for (let i = 0; i < 20 && b && (!prev || Math.abs(prev.x - b.x) + Math.abs(prev.y - b.y) > 0.5); i++) { prev = b; await wait(80); b = await el.boundingBox() }
   if (!b) throw new Error(`case ${q},${r} introuvable`)
   if (!isTouch) await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
   await wait(120)
   await tapOrClick(b.x + b.width / 2, b.y + b.height / 2)
   await wait(250)
+}
+/** Touche/clique la partie visible d'une carte de la main (les cartes de l'éventail se chevauchent). */
+async function pickCard(i = 0) {
+  const b = await page.locator('.slot').nth(i).boundingBox()
+  await tapOrClick(b.x + Math.min(14, b.width * 0.2), b.y + b.height * 0.3); await wait(300)
+}
+/** Glisse une carte sur une case : souris sur ordinateur, vrais événements tactiles (CDP) sur mobile. */
+async function dragCard(i, q, r, label) {
+  const c = await page.locator('.slot').nth(i).boundingBox()
+  const t = await page.locator(`[data-hex="${q},${r}"]`).first().boundingBox()
+  const from = { x: c.x + Math.min(14, c.width * 0.2), y: c.y + c.height * 0.3 }
+  const to = { x: t.x + t.width / 2, y: t.y + t.height / 2 }
+  const pt = k => ({ x: from.x + (to.x - from.x) * k / 12, y: from.y + (to.y - from.y) * k / 12 })
+  if (isTouch) {
+    const cdp = await page.context().newCDPSession(page)
+    const send = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p.x, y: p.y, id: 1 }] : [] })
+    await send('touchStart', from)
+    for (let k = 1; k <= 12; k++) { await send('touchMove', pt(k)); await wait(16) }
+    await shot('deploy', label)
+    await send('touchEnd'); await cdp.detach()
+  } else {
+    await page.mouse.move(from.x, from.y); await page.mouse.down()
+    for (let k = 1; k <= 12; k++) await page.mouse.move(pt(k).x, pt(k).y)
+    await shot('deploy', label)
+    await page.mouse.up()
+  }
+  await wait(400)
 }
 async function confirm() {
   if (isTouch) await page.getByRole('button', { name: /confirmer/i }).first().tap()
@@ -73,20 +102,14 @@ const TESTS = {
   },
   async deploy() {
     const before = await state()
-    await page.locator('.slot').first().click(); await wait(300)
+    await pickCard(0)
     await shot('deploy', 'selected')
     await hex(-2, 3); await confirm()
     let s = await state()
     expect(Object.values(s.units).filter(u => u.owner === 0).length === 4, 'le 4e dinosaure doit être déployé')
     expect(s.players[0].energy < before.players[0].energy, 'énergie non débitée')
     // second déploiement par glisser-déposer
-    const card = await page.locator('.slot').first().boundingBox()
-    const target = await page.locator('[data-hex="-1,3"]').first().boundingBox()
-    await page.mouse.move(card.x + card.width / 2, card.y + card.height / 3)
-    await page.mouse.down()
-    for (let i = 1; i <= 12; i++) await page.mouse.move(card.x + card.width / 2 + (target.x + target.width / 2 - card.x - card.width / 2) * i / 12, card.y + card.height / 3 + (target.y + target.height / 2 - card.y - card.height / 3) * i / 12)
-    await shot('deploy', 'dragging')
-    await page.mouse.up(); await wait(400)
+    await dragCard(0, -1, 3, 'dragging')
     await confirm()
     s = await state()
     expect(Object.values(s.units).filter(u => u.owner === 0).length === 5, '5 dinosaures attendus')

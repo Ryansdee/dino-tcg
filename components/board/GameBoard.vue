@@ -35,6 +35,20 @@ function zoomAt(clientX: number, clientY: number, factor: number) {
 }
 function zoomButton(f: number) { const r = wrap.value!.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, f) }
 function recenter() { gsap.to(cam, { x: 0, y: 0, z: 1, duration: 0.45, ease: 'power2.out' }) }
+/** Mobile : la fiche du dinosaure couvre le bas de l'écran ; on cadre l'unité sélectionnée au-dessus. */
+const SHEET_BREAKPOINT = 900
+watch(() => [match.selectedUnitId, match.selectedCardUid] as const, ([id, cardUid], [prevId, prevCard]) => {
+  if (typeof window === 'undefined' || window.innerWidth > SHEET_BREAKPOINT || !wrap.value || !svg.value) return
+  const u = id ? match.view?.units[id] : null
+  // unité sélectionnée → on la cadre ; carte de la main → on cadre son nid (cases de déploiement)
+  const focus = u?.pos ?? (cardUid ? match.me?.nest : null)
+  if (!focus) { if (prevId || prevCard) recenter(); return }
+  const r = wrap.value.getBoundingClientRect()
+  const z = Math.max(cam.z, 1.3)
+  const target = toSvg(r.left + r.width / 2, r.top + r.height * 0.3)
+  const p = hexCenter(focus)
+  gsap.to(cam, { x: target.x - z * p.x, y: target.y - z * p.y, z, duration: 0.4, ease: 'power2.out' })
+})
 function onWheel(e: WheelEvent) { e.preventDefault(); zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 1 / 1.12) }
 
 const pointers = new Map<number, { x: number; y: number }>()

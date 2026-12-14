@@ -27,11 +27,20 @@ const spendPreview = computed(() => {
   return c ? getCard(c.cardId).cost : 0
 })
 
+// largeur réelle de la zone de main (sur mobile, le bouton Fin du tour occupe une colonne)
+const handEl = ref<HTMLDivElement>()
+const handWidth = ref(0)
+let ro: ResizeObserver | null = null
+onMounted(() => { if (!handEl.value) return; ro = new ResizeObserver(e => { handWidth.value = e[0]!.contentRect.width }); ro.observe(handEl.value) })
+onBeforeUnmount(() => ro?.disconnect())
+
 function fanStyle(i: number, n: number) {
   const mid = (n - 1) / 2
   const off = i - mid
   const narrow = typeof window !== 'undefined' && window.innerWidth < 900
-  const spread = narrow ? Math.min(34, (window.innerWidth - 250) / Math.max(n - 1, 1)) : Math.min(84, 600 / Math.max(n, 1))
+  const avail = handWidth.value || window.innerWidth - 250
+  // 66 px de carte + ~18 px de marge pour la rotation des cartes extrêmes
+  const spread = narrow ? Math.max(8, Math.min(34, (avail - 84) / Math.max(n - 1, 1))) : Math.min(84, 600 / Math.max(n, 1))
   return { '--x': `${off * spread}px`, '--r': `${off * 4.2}deg`, '--y': `${Math.abs(off) ** 1.6 * 4}px`, zIndex: i + 1 }
 }
 const affordable = (cardId: string) => !!me.value && getCard(cardId).cost <= me.value.energy && unitsOnBoard.value < RULES.maxUnitsOnBoard
@@ -80,7 +89,7 @@ onBeforeUnmount(() => window.removeEventListener('pointermove', onMove))
       </div>
     </div>
 
-    <div class="hand" :class="{ inactive: !match.isMyTurn }">
+    <div ref="handEl" class="hand" :class="{ inactive: !match.isMyTurn }">
       <TransitionGroup name="deal">
         <div v-for="(c, i) in hand" :key="c.uid" class="slot" :style="fanStyle(i, hand.length)"
              :class="{ sel: match.selectedCardUid === c.uid, poor: !affordable(c.cardId), dragging: drag.active && drag.uid === c.uid }"
