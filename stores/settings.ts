@@ -10,10 +10,12 @@ export interface Settings {
   confirmMoves: boolean
   reducedMotion: boolean
   showGrid: boolean
+  /** plateau en 3D (WebGL) ; sinon plateau SVG */
+  board3d: boolean
   playerName: string
 }
 
-const DEFAULTS: Settings = { music: 0.4, sfx: 0.7, ambience: 0.45, animationSpeed: 1, confirmMoves: true, reducedMotion: false, showGrid: false, playerName: 'Survivant' }
+const DEFAULTS: Settings = { music: 0.4, sfx: 0.7, ambience: 0.45, animationSpeed: 1, confirmMoves: true, reducedMotion: false, showGrid: false, board3d: true, playerName: 'Survivant' }
 
 export const useSettings = defineStore('settings', {
   state: (): Settings => ({ ...DEFAULTS, ...(load<Partial<Settings>>(KEYS.settings) ?? {}) }),

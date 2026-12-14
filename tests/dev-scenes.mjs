@@ -13,10 +13,11 @@ const isTouch = touch === 'touch'
 
 const browser = await chromium.launch()
 const ctx = await browser.newContext({ viewport: { width: +W, height: +H }, hasTouch: isTouch, isMobile: isTouch })
-await ctx.addInitScript(() => {
+// BOARD=2d pour tester le plateau SVG (3D par défaut)
+await ctx.addInitScript(board3d => {
   // animations rapides pour les tests
-  localStorage.setItem('genesis-settings-v1', JSON.stringify({ animationSpeed: 4, confirmMoves: true, music: 0, sfx: 0.2, ambience: 0 }))
-})
+  localStorage.setItem('genesis-settings-v1', JSON.stringify({ animationSpeed: 4, confirmMoves: true, music: 0, sfx: 0.2, ambience: 0, board3d }))
+}, process.env.BOARD !== '2d')
 const page = await ctx.newPage()
 let errors = []
 page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`${m.type()}: ${m.text()}`) })
@@ -277,7 +278,7 @@ for (const id of ids) {
     const note = await TESTS[id]()
     await wait(500)
     await shot(id, 'after')
-    const errs = errors.filter(e => !/Download the Vue Devtools|\[vite\]/.test(e))
+    const errs = errors.filter(e => !/Download the Vue Devtools|\[vite\]|GL Driver Message|GPU stall/.test(e))
     if (errs.length) throw new Error('console : ' + errs.join(' || '))
     console.log(`PASS ${id} — ${note}`)
   } catch (e) {

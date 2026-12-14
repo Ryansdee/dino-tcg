@@ -12,7 +12,7 @@ function expect(c, m) { if (!c) throw new Error(m) }
 
 async function fresh() {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
-  await ctx.addInitScript(() => { if (!sessionStorage.getItem('init')) { sessionStorage.setItem('init', '1'); localStorage.setItem('genesis-settings-v1', JSON.stringify({ animationSpeed: 4, confirmMoves: true })) } })
+  await ctx.addInitScript(board3d => { if (!sessionStorage.getItem('init')) { sessionStorage.setItem('init', '1'); localStorage.setItem('genesis-settings-v1', JSON.stringify({ animationSpeed: 4, confirmMoves: true, board3d })) } }, process.env.BOARD !== '2d')
   const page = await ctx.newPage()
   const errors = []
   page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text()) })
@@ -100,7 +100,7 @@ for (const id of only === 'all' ? Object.keys(FLOWS) : only.split(',')) {
   const env = await fresh()
   try {
     const note = await FLOWS[id](env)
-    const errs = env.errors.filter(e => !/Vue Devtools|\[vite\]/.test(e))
+    const errs = env.errors.filter(e => !/Vue Devtools|\[vite\]|GL Driver Message|GPU stall/.test(e))
     if (errs.length) throw new Error('console : ' + errs.join(' || '))
     console.log(`PASS ${id} — ${note}`)
   } catch (e) {

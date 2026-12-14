@@ -42,6 +42,11 @@ onMounted(() => {
 onBeforeUnmount(() => { match.paused = false; match.leave() })
 
 const hexAtPoint = (x: number, y: number) => board.value?.hexAtPoint(x, y) ?? null
+// plateau 3D (three.js) chargé à la demande ; repli automatique sur le SVG sans WebGL
+const Board3D = defineAsyncComponent(() => import('~/components/board/Board3D.vue'))
+const no3d = ref(false)
+const use3d = computed(() => settings.board3d && !no3d.value)
+function on3dUnsupported(reason: string) { console.warn('[plateau 3D] indisponible, repli 2D :', reason); no3d.value = true }
 const hasSelection = computed(() => !!match.selectedUnitId || !!match.selectedCardUid)
 function again() {
   if (match.devScene) { router.push({ path: '/dev', query: { scene: match.devScene } }); return }
@@ -63,7 +68,8 @@ const modeLabel = computed(() => ({ ai: 'Contre l\'IA', local: '1 contre 1 local
     <div class="main">
       <div class="col-left" :class="{ open: leftOpen }"><HudLeft /></div>
       <div class="col-board">
-        <GameBoard ref="board" :drag-card-uid="dragUid" />
+        <Board3D v-if="use3d" ref="board" :drag-card-uid="dragUid" @unsupported="on3dUnsupported" />
+        <GameBoard v-else ref="board" :drag-card-uid="dragUid" />
         <button class="icon-btn left-toggle" title="Événements et chronique" @click="leftOpen = !leftOpen"><GameIcon name="log" /></button>
         <MatchConfirm />
         <MatchBanner />
@@ -94,6 +100,8 @@ const modeLabel = computed(() => ({ ai: 'Contre l\'IA', local: '1 contre 1 local
           <h2>Pause</h2>
           <AudioSettings />
           <label class="check"><input v-model="settings.confirmMoves" type="checkbox" @change="settings.persist()"> Demander confirmation des déplacements</label>
+          <label class="check"><input v-model="settings.board3d" type="checkbox" @change="settings.persist()"> Plateau en 3D</label>
+          <p v-if="no3d" class="warn3d">La 3D n'est pas disponible sur cet appareil (WebGL) : plateau 2D utilisé.</p>
           <label class="speed">Vitesse d'animation
             <select v-model.number="settings.animationSpeed" class="field" @change="settings.persist()"><option :value="0.75">Lente</option><option :value="1">Normale</option><option :value="1.6">Rapide</option><option :value="2.5">Très rapide</option></select>
           </label>
@@ -129,6 +137,7 @@ const modeLabel = computed(() => ({ ai: 'Contre l\'IA', local: '1 contre 1 local
 .check, .speed { display: flex; gap: 10px; align-items: center; font-size: 14px }
 .speed { justify-content: space-between }
 .btns { display: flex; flex-direction: column; gap: 8px; margin-top: 6px }
+.warn3d { margin: 0; font-size: 12px; color: #e0b44c }
 @media (max-width: 1180px) { .main { grid-template-columns: 200px 1fr 250px } }
 @media (max-width: 900px) {
   .main { grid-template-columns: 1fr; padding: 6px 6px 0; overflow: hidden }

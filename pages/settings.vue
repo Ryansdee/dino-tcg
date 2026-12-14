@@ -32,6 +32,7 @@ function reset() { profile.resetAll(); confirmReset.value = false; name.value = 
           <select v-model.number="s.animationSpeed" class="field" @change="s.persist()"><option :value="0.75">Lente</option><option :value="1">Normale</option><option :value="1.6">Rapide</option><option :value="2.5">Très rapide</option></select>
         </label>
         <label class="check"><input v-model="s.reducedMotion" type="checkbox" @change="s.persist()"> Réduire les animations</label>
+        <label class="check"><input v-model="s.board3d" type="checkbox" @change="s.persist()"> Plateau en 3D (décocher pour le plateau 2D, plus léger)</label>
       </section>
       <section class="stone box">
         <h2>Sauvegarde</h2>

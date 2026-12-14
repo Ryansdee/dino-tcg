@@ -12,11 +12,11 @@ const [out = '.', diff = 'normal', advisor = 'normal', W = '1440', H = '900', to
 const isTouch = touchArg === 'touch'
 const BASE = process.env.BASE || 'http://localhost:3000'
 const MAX_ROUNDS = 30
-const tag = `${diff}-${W}${isTouch ? '-touch' : ''}`
+const tag = `${diff}-${W}${isTouch ? '-touch' : ''}${process.env.BOARD === '2d' ? '-2d' : '-3d'}`
 
 const browser = await chromium.launch()
 const ctx = await browser.newContext({ viewport: { width: +W, height: +H }, hasTouch: isTouch, isMobile: isTouch })
-await ctx.addInitScript(() => { if (!sessionStorage.getItem('init')) { sessionStorage.setItem('init', '1'); localStorage.clear(); localStorage.setItem('genesis-settings-v1', JSON.stringify({ animationSpeed: 4, confirmMoves: true })) } })
+await ctx.addInitScript(board3d => { if (!sessionStorage.getItem('init')) { sessionStorage.setItem('init', '1'); localStorage.clear(); localStorage.setItem('genesis-settings-v1', JSON.stringify({ animationSpeed: 4, confirmMoves: true, board3d })) } }, process.env.BOARD !== '2d')
 const page = await ctx.newPage()
 const errors = []
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
