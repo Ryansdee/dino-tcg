@@ -124,7 +124,8 @@ onBeforeUnmount(() => window.removeEventListener('pointermove', onMove))
 .slot { position: absolute; bottom: -26px; width: 116px; left: calc(50% - 58px); transform: translateX(var(--x)) translateY(var(--y)) rotate(var(--r)); transform-origin: 50% 120%; transition: transform .25s cubic-bezier(.2, .9, .3, 1.2), filter .2s; cursor: grab; touch-action: none }
 .slot:hover { transform: translateX(var(--x)) translateY(-92px) rotate(0) scale(1.6); z-index: 50 !important }
 .slot.sel { transform: translateX(var(--x)) translateY(-34px) rotate(0) scale(1.08); z-index: 49 !important }
-.slot.sel:hover { transform: translateX(var(--x)) translateY(-92px) rotate(0) scale(1.6) }
+/* une carte sélectionnée ne s'agrandit plus au survol : elle recouvrait les cases de déploiement du nid */
+.slot.sel:hover { transform: translateX(var(--x)) translateY(-34px) rotate(0) scale(1.08) }
 .slot.sel :deep(.gcard) { box-shadow: 0 0 0 2px #38B982, 0 0 24px #38B98288 }
 .slot.poor :deep(.gcard) { filter: saturate(.4) brightness(.75) }
 .slot.dragging { opacity: .25 }
@@ -149,7 +150,8 @@ onBeforeUnmount(() => window.removeEventListener('pointermove', onMove))
   .hand { height: 112px; min-width: 0 }
   .slot { width: 66px; left: calc(50% - 33px); bottom: -14px }
   .slot:hover { transform: translateX(var(--x)) translateY(-60px) rotate(0) scale(1.6) }
-  .slot.sel { transform: translateX(var(--x)) translateY(-24px) rotate(0) scale(1.05) }
+  .slot.sel, .slot.sel:hover { transform: translateX(var(--x)) translateY(-24px) rotate(0) scale(1.05) }
+  @media (hover: none) { .slot:hover:not(.sel) { transform: translateX(var(--x)) translateY(var(--y)) rotate(var(--r)) } }
   .side { gap: 8px; padding: 6px 8px }
   .deck:first-child { display: none }
   .end { min-width: 104px; padding: 13px 12px; font-size: 15px }

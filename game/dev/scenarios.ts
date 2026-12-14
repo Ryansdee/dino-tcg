@@ -175,6 +175,17 @@ export const SCENES: DevScene[] = [
     },
   },
   {
+    id: 'night', system: 'Événements', title: 'Nuit active (lisibilité)',
+    checks: ['Le plateau est teinté de bleu mais reste lisible : nid, cases et dinosaures bien visibles', 'Vision −1 : moins de cases visibles qu\'en plein jour', 'Le carnivore en plaine est camouflé de nuit'],
+    build: () => {
+      const s = base({ seed: 'DEVNIGHT', flat: false, fog: true })
+      s.event.active = 'night'; s.event.activeUntil = 99
+      spawn(s, 0, A(), -1, 3); spawn(s, 0, H(), 0, 1); spawn(s, 0, O('rare'), 1, 1)
+      spawn(s, 1, H(), 0, -1)
+      return s
+    },
+  },
+  {
     id: 'victory-nest', system: 'Conditions de victoire', title: 'Victoire : destruction du nid',
     checks: [`Le nid adverse n'a plus que 4 PV`, 'Attaquer le nid avec l\'Ankylosaurus épique adjacent', 'Écran de victoire « Nid détruit »'],
     build: () => {

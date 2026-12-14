@@ -372,10 +372,11 @@ const rain = Array.from({ length: 70 }, (_, i) => ({ left: (i * 47) % 100, d: (i
 @keyframes flash { 0%, 90%, 94%, 100% { opacity: 0 } 91%, 95% { opacity: .35 } }
 .embers { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 120%, #ff5a1a33, transparent 60%); animation: lava 3s ease-in-out infinite }
 @keyframes lava { 50% { opacity: .5 } }
-.ev-night .vignette { background: radial-gradient(ellipse at 50% 50%, transparent 30%, #020814cc 100%), #0a1838 }
+/* nuit : teinte bleutée lisible (l'ancien fond #0a1838 en multiply rendait l'île presque noire) */
+.ev-night .vignette { background: radial-gradient(ellipse at 50% 50%, transparent 40%, #020814b0 100%), #a9bce8 }
 .ev-night .vignette { mix-blend-mode: multiply }
 .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 55%, #000a 100%) }
 .ev-drought .board-svg { filter: saturate(.7) sepia(.25) }
-.ev-night .board-svg { filter: brightness(.72) saturate(.8) hue-rotate(10deg) }
+.ev-night .board-svg { filter: brightness(.9) saturate(.85) hue-rotate(10deg) }
 .cam-controls { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px }
 </style>
