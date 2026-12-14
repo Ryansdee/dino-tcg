@@ -97,13 +97,14 @@ const TESTS = {
   },
   async movement() {
     await hex(0, 2)
-    await page.locator('[data-hex="0,0"]').first().hover(); await wait(300)
+    const zb = await page.locator('[data-hex="0,0"]').first().boundingBox()
+    await page.mouse.move(zb.x + zb.width / 2, zb.y + zb.height / 2); await wait(400)
     await shot('movement', 'path')
     await hex(0, 0); await confirm()
     const s = await state()
     const u = unitAt(s, 0, 0)
     expect(u && u.cardId.startsWith('herrerasaurus'), 'Herrerasaurus attendu en 0,0 (rivière 2 + 1 = 3)')
-    expect(u.ap === 1 && u.stamina === 95, `PA 1 / endurance 95 attendus (${u?.ap}/${u?.stamina})`)
+    expect(u.ap === 1 && u.stamina === 85, `PA 1 / endurance 85 (3 points × 5 %) attendus (${u?.ap}/${u?.stamina})`)
     return `déplacé en 0,0 à travers la rivière (coût 3), PA ${u.ap}, endurance ${u.stamina}`
   },
   async combat() {
@@ -115,7 +116,7 @@ const TESTS = {
     const s = await state()
     const t = unitAt(s, 1, 0), a = unitAt(s, 0, 1)
     expect(t.hp === 5, `cible à 5 PV attendue (${t.hp})`)
-    expect(a.hp === 8, `riposte de 2 attendue (${a.hp}/10)`)
+    expect(a.hp === 9, `riposte 1 attendue : floor(4×0,5)=2 × (1 − armure 23 % − montagne 15 %) (${a.hp}/10)`)
     await hex(1, 0)
     const again = await page.evaluate(() => !!window.__match.pending)
     expect(!again, 'une seconde attaque ne doit pas être proposée')

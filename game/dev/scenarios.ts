@@ -80,7 +80,7 @@ export const SCENES: DevScene[] = [
   },
   {
     id: 'movement', system: 'Déplacement et chemins', title: 'Se déplacer',
-    checks: ['Sélectionner l\'Herrerasaurus : cases atteignables (vitesse 3)', 'La rivière coûte 2, la montagne 2 : la portée se réduit à travers', 'Survol : chemin animé avec son coût ; clic puis Entrée : déplacement animé, −1 PA, −5 % endurance', 'Impossible de traverser l\'ennemi'],
+    checks: ['Sélectionner l\'Herrerasaurus : cases atteignables (vitesse 3)', 'La rivière coûte 2, la montagne 2 : la portée se réduit à travers', 'Survol : chemin animé avec son coût ; clic puis Entrée : déplacement animé, −1 PA, −5 % d\'endurance par point de mouvement', 'Impossible de traverser l\'ennemi'],
     build: () => {
       const s = base()
       for (const [q, r] of [[0, 1], [1, 1], [-1, 1]] as const) biome(s, q, r, 'river')

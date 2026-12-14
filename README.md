@@ -120,7 +120,7 @@ Toutes les actions des dinosaures coûtent **1 PA**. Un dinosaure peut donc fair
 | Action | Effet |
 |---|---|
 | **Déployer** (carte) | Coûte l'énergie de la carte. Se pose sur ton nid ou une case adjacente libre (ni rivière ni lave). Le dinosaure peut se déplacer tout de suite, mais **n'attaque qu'au tour suivant**. |
-| **Se déplacer** | Parcourt jusqu'à sa *vitesse* en mouvements. Plaine = 1, rivière et montagne = 2. On ne traverse pas les ennemis et on ne s'arrête pas sur un allié. −5 % d'endurance. |
+| **Se déplacer** | Parcourt jusqu'à sa *vitesse* en mouvements. Plaine = 1, rivière et montagne = 2. On ne traverse pas les ennemis et on ne s'arrête pas sur un allié. −5 % d'endurance par point de mouvement. |
 | **Attaquer** | Frappe un ennemi adjacent ou le nid adverse adjacent. **Une seule attaque par tour** et par dinosaure. −15 % d'endurance. |
 | **Capacité** | La capacité active de l'espèce : voir [Les dinosaures](#les-dinosaures). Elle a un temps de recharge de 3 tours. −25 % d'endurance. |
 | **Se nourrir** | Herbivore sur une prairie de fougères : +45 % de faim. Carnivore sur ou à côté d'une carcasse : +60 %. Rend aussi 1 PV. |

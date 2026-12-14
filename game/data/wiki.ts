@@ -120,7 +120,7 @@ const guide: WikiArticle[] = [
       { p: `Toutes les actions d'un dinosaure coûtent **1 PA**. Avec ${RULES.actionPoints} PA, il fait donc ${RULES.actionPoints} actions par tour.` },
       { table: { head: ['Action', 'Effet'], rows: [
         ['Déployer', 'Coûte l\'énergie de la carte. Sur ton nid ou une case adjacente libre (ni rivière ni lave). Le dinosaure peut bouger tout de suite mais **n\'attaque qu\'au tour suivant**, sauf avec *Instinct*.'],
-        ['Se déplacer', `Jusqu'à sa vitesse en mouvements. On ne traverse pas les ennemis et on ne s'arrête pas sur un allié. −${RULES.staminaPerMove} % d'endurance.`],
+        ['Se déplacer', `Jusqu'à sa vitesse en mouvements. On ne traverse pas les ennemis et on ne s'arrête pas sur un allié. −${RULES.staminaPerMove} % d'endurance par point de mouvement.`],
         ['Attaquer', `Un ennemi ou le nid adverse adjacent. **Une seule attaque par tour.** −${RULES.staminaPerAttack} % d'endurance.`],
         ['Capacité', `Capacité active de l'espèce, recharge de 3 tours. −${RULES.staminaPerAbility} % d'endurance.`],
         ['Se nourrir', `Herbivore sur fougères : +${RULES.eatHerbivore} %. Carnivore sur ou près d'une carcasse : +${RULES.eatCarnivore} %. Rend 1 PV.`],
