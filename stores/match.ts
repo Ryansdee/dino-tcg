@@ -49,6 +49,8 @@ export const useMatch = defineStore('match', {
     tutorialStep: -1,
     error: null as string | null,
     paused: false,
+    /** scène du niveau de développement (/dev) : jamais sauvegardée, jamais comptée dans le profil */
+    devScene: null as string | null,
   }),
   getters: {
     view(s): GameState | null { return s.game ? redact(s.game, s.perspective) : null },
@@ -80,7 +82,7 @@ export const useMatch = defineStore('match', {
         ],
       })
       resetFx()
-      this.$patch({ setup: { ...setup, seed, difficulty }, deckCards: deck, recorded: false, rewards: null, perspective: 0, selectedUnitId: null, selectedCardUid: null, pending: null, abilityMode: false, handoff: false, busy: false, aiThinking: false, paused: false, error: null, tutorialStep: setup.mode === 'tutorial' ? 0 : -1 })
+      this.$patch({ devScene: null, setup: { ...setup, seed, difficulty }, deckCards: deck, recorded: false, rewards: null, perspective: 0, selectedUnitId: null, selectedCardUid: null, pending: null, abilityMode: false, handoff: false, busy: false, aiThinking: false, paused: false, error: null, tutorialStep: setup.mode === 'tutorial' ? 0 : -1 })
       this.game = markRaw(state)
       this.persist()
       void this.afterTurnChange(true)
@@ -89,24 +91,31 @@ export const useMatch = defineStore('match', {
       const saved = load<SavedMatch>(KEYS.match)
       if (!saved?.state) return false
       resetFx()
-      this.$patch({ setup: saved.setup, deckCards: saved.deckCards, recorded: saved.recorded, rewards: saved.rewards ?? null, tutorialStep: saved.tutorialStep ?? -1, selectedUnitId: null, selectedCardUid: null, pending: null, busy: false, aiThinking: false, paused: false, handoff: false })
+      this.$patch({ devScene: null, setup: saved.setup, deckCards: saved.deckCards, recorded: saved.recorded, rewards: saved.rewards ?? null, tutorialStep: saved.tutorialStep ?? -1, selectedUnitId: null, selectedCardUid: null, pending: null, busy: false, aiThinking: false, paused: false, handoff: false })
       this.game = markRaw(saved.state)
       const st = saved.state
       this.perspective = st.config.mode === 'local' ? st.current : 0
       if (st.phase === 'playing' && st.players[st.current].controller === 'ai') void this.runAi()
       return true
     },
+    /** Niveau de développement : charge un état préparé dans la vraie interface de partie. */
+    loadScenario(state: GameState, sceneId: string, difficulty: Difficulty = 'normal') {
+      resetFx()
+      this.$patch({ devScene: sceneId, setup: { mode: 'training', difficulty, seed: state.config.seed }, deckCards: [], recorded: true, rewards: null, perspective: 0, selectedUnitId: null, selectedCardUid: null, pending: null, abilityMode: false, handoff: false, busy: false, aiThinking: false, paused: false, error: null, tutorialStep: -1 })
+      this.game = markRaw(state)
+    },
     persist() {
-      if (!this.game || !this.setup) return
+      if (!this.game || !this.setup || this.devScene) return
       save(KEYS.match, { state: this.game, setup: this.setup, deckCards: this.deckCards, recorded: this.recorded, tutorialStep: this.tutorialStep, rewards: this.rewards } satisfies SavedMatch)
     },
     leave() {
+      if (this.devScene) { this.game = null; this.devScene = null; resetFx(); return }
       if (this.game?.phase === 'ended') remove(KEYS.match)
       else this.persist()
       this.game = null
       resetFx()
     },
-    abandonSave() { remove(KEYS.match); this.game = null; resetFx() },
+    abandonSave() { if (!this.devScene) remove(KEYS.match); this.game = null; resetFx() },
 
     clearSelection() { this.selectedUnitId = null; this.selectedCardUid = null; this.pending = null; this.abilityMode = false },
     selectUnit(id: string | null) {
@@ -296,6 +305,7 @@ export const useMatch = defineStore('match', {
 
     async finish() {
       const st = this.game
+      if (st && this.devScene) { audio.play(st.winner === this.perspective ? 'victory' : 'defeat'); return }
       if (!st || this.recorded || !this.setup) return
       const p = this.perspective
       const mode = st.config.mode

@@ -39,11 +39,13 @@ onBeforeUnmount(() => { match.paused = false; match.leave() })
 const hexAtPoint = (x: number, y: number) => board.value?.hexAtPoint(x, y) ?? null
 const hasSelection = computed(() => !!match.selectedUnitId || !!match.selectedCardUid)
 function again() {
+  if (match.devScene) { router.push({ path: '/dev', query: { scene: match.devScene } }); return }
   const s = match.setup
   match.abandonSave()
   if (s) match.start({ ...s, seed: undefined })
 }
-function toMenu() { router.push('/') }
+function toMenu() { router.push(match.devScene ? '/dev' : '/') }
+const devMode = import.meta.dev
 async function surrender() { confirmQuit.value = false; menuOpen.value = false; await match.surrender() }
 watch(menuOpen, v => { match.paused = v })
 const modeLabel = computed(() => ({ ai: 'Contre l\'IA', local: '1 contre 1 local', training: 'Entraînement', tutorial: 'Tutoriel', online: 'En ligne' })[match.game?.config.mode ?? 'ai'])
@@ -100,6 +102,8 @@ const modeLabel = computed(() => ({ ai: 'Contre l\'IA', local: '1 contre 1 local
         </div>
       </div>
     </Transition>
+
+    <DevReadout v-if="devMode && match.devScene" />
 
     <MatchResult @again="again" @menu="toMenu" />
   </div>
